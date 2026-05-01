@@ -1,0 +1,10 @@
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+.venv/
+doc_intake_service.egg-info/
+test_logs/
+logs/*.log
+*.egg-info/

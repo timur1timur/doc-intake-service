@@ -1,0 +1,19 @@
+from pydantic import BaseModel
+
+
+class CountItem(BaseModel):
+    name: str
+    count: int
+
+
+class StatsResponse(BaseModel):
+    documents: int
+    authors: int
+    organizations: int
+    tags: int
+    duplicate_documents: int
+    ingestion_runs: int
+    by_status: list[CountItem]
+    by_tag: list[CountItem]
+    by_organization: list[CountItem]
+    top_keywords: list[CountItem]
