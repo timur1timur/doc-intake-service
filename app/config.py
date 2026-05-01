@@ -16,6 +16,11 @@ class Settings(BaseModel):
     log_dir: Path = Path(
         os.getenv("LOG_DIR", str((Path(__file__).resolve().parents[1] / "logs")))
     )
+    auto_ingest_on_startup: bool = os.getenv("AUTO_INGEST_ON_STARTUP", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
 
     def model_post_init(self, __context) -> None:  # type: ignore[override]
         # Make dirs absolute so path resolution is stable regardless of CWD.
