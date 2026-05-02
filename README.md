@@ -7,7 +7,7 @@ docker compose up -d --build
 ```
 
 The API listens on `http://localhost:8000` and runs Alembic migrations on startup.
-If the database is empty on startup, the service automatically schedules an ingestion of `DATA_DIR` (equivalent to running `python -m cli.ingest data`).
+If the database is empty on startup, the service automatically schedules an ingestion from the `data/` directory (`DATA_DIR` inside the container, default `/service/data`). This populates the raw/staging/clean tables (equivalent to running `python -m cli.ingest data`).
 
 ## Architecture overview
 

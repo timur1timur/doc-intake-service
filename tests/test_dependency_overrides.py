@@ -102,6 +102,15 @@ class FakeStatsService:
             by_tag=[],
             by_organization=[],
             top_keywords=[],
+            ingestion_quality={
+                "raw_records": 3,
+                "stg_valid": 3,
+                "stg_invalid": 0,
+                "clean_inserted": 3,
+                "clean_updated": 0,
+                "ingestion_errors": 0,
+                "top_ingestion_errors": [],
+            },
         )
 
 

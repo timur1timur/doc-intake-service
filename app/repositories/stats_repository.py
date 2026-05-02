@@ -1,6 +1,9 @@
 from sqlalchemy import func, select
 
 from app.models import Author, Document, IngestionRun, Organization, Tag
+from app.models.ingestion_run import IngestionError
+from app.models.raw_document import RawDocument
+from app.models.stg_document import StgDocument
 from app.repositories.base_repository import BaseRepository
 
 
@@ -51,3 +54,41 @@ class StatsRepository(BaseRepository):
 
     def keyword_values(self) -> list[str | None]:
         return list(self.db.scalars(select(Document.keywords)).all())
+
+    def clean_inserted_total(self) -> int:
+        value = self.db.scalar(select(func.coalesce(func.sum(IngestionRun.records_inserted), 0)))
+        return int(value or 0)
+
+    def clean_updated_total(self) -> int:
+        value = self.db.scalar(select(func.coalesce(func.sum(IngestionRun.records_updated), 0)))
+        return int(value or 0)
+
+    def raw_record_count(self) -> int:
+        return self.db.scalar(select(func.count(RawDocument.id))) or 0
+
+    def stg_valid_count(self) -> int:
+        return self.db.scalar(select(func.count(StgDocument.id)).where(StgDocument.is_valid.is_(True))) or 0
+
+    def stg_invalid_count(self) -> int:
+        return self.db.scalar(select(func.count(StgDocument.id)).where(StgDocument.is_valid.is_(False))) or 0
+
+    def ingestion_error_count(self) -> int:
+        return self.db.scalar(select(func.count(IngestionError.id))) or 0
+
+    def top_ingestion_errors(self, *, limit: int = 20) -> list[tuple[str | None, int]]:
+        return self.db.execute(
+            select(IngestionError.message, func.count(IngestionError.id))
+            .group_by(IngestionError.message)
+            .order_by(func.count(IngestionError.id).desc())
+            .limit(limit)
+        ).all()
+
+    def top_validation_errors(self, *, limit: int = 20) -> list[tuple[str | None, int]]:
+        # stg_documents.error is typically the validation/parse error for skipped records
+        return self.db.execute(
+            select(StgDocument.error, func.count(StgDocument.id))
+            .where(StgDocument.is_valid.is_(False), StgDocument.error.is_not(None))
+            .group_by(StgDocument.error)
+            .order_by(func.count(StgDocument.id).desc())
+            .limit(limit)
+        ).all()

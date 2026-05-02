@@ -11,3 +11,6 @@ def test_stats_returns_aggregates(client, fixture_path: str) -> None:
     assert body["organizations"] == 1
     assert body["duplicate_documents"] == 1
     assert body["top_keywords"]
+    assert body["ingestion_quality"]["raw_records"] > 0
+    assert body["ingestion_quality"]["stg_valid"] > 0
+    assert body["ingestion_quality"]["clean_inserted"] > 0

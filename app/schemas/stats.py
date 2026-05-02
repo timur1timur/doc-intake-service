@@ -6,6 +6,16 @@ class CountItem(BaseModel):
     count: int
 
 
+class IngestionQualityStats(BaseModel):
+    raw_records: int
+    stg_valid: int
+    stg_invalid: int
+    clean_inserted: int
+    clean_updated: int
+    ingestion_errors: int
+    top_ingestion_errors: list[CountItem]
+
+
 class StatsResponse(BaseModel):
     documents: int
     authors: int
@@ -17,3 +27,4 @@ class StatsResponse(BaseModel):
     by_tag: list[CountItem]
     by_organization: list[CountItem]
     top_keywords: list[CountItem]
+    ingestion_quality: IngestionQualityStats
